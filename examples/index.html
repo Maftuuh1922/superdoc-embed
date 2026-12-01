@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="" />
+  <title>superdoc-embed — demo</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f6f8fa;
+      color: #1f2328;
+    }
+    header {
+      padding: 20px 24px 8px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p.sub { margin: 0; color: #57606a; font-size: 13px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 40px; }
+
+    /* Theme the widget with plain CSS variables — no fork needed. */
+    #editor {
+      --sde-accent: #1f6feb;
+      --sde-radius: 10px;
+      height: 72vh;
+    }
+
+    #log {
+      margin-top: 14px;
+      background: #0d1117;
+      color: #7ee787;
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 10px 12px;
+      border-radius: 8px;
+      max-height: 160px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .hint { color: #57606a; font-size: 13px; margin-top: 10px; }
+    code { background: #eff1f3; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>superdoc-embed — demo</h1>
+    <p class="sub">
+      Editor DOCX yang sama bisa dipakai di PHP, Python, Node, Go, Java, Laravel, Django, Rails —
+      backend apa pun yang bisa <code>GET</code> file .docx dan <code>POST</code> file .docx.
+    </p>
+  </header>
+
+  <main>
+    <!--
+      The whole integration is these attributes. Any server language works:
+        data-src        GET  endpoint returning a .docx
+        data-save-url   POST endpoint receiving the edited .docx (multipart, field "file")
+        data-mode       editing | viewing | suggesting
+        data-config     any extra SuperDoc Config option as JSON
+    -->
+    <div
+      id="editor"
+      data-superdoc-embed
+      data-src="/doc"
+      data-save-url="/save"
+      data-mode="editing"
+      data-export-name="dokumen"
+      data-locale="id"
+      data-user-name="Demo User"
+      data-user-email="demo@example.com"
+      data-height="72vh"
+      data-config='{"title":"Demo"}'
+    ></div>
+
+    <div id="log">menunggu event…</div>
+
+    <p class="hint">
+      Event yang tersedia untuk kustomisasi: <code>superdoc:ready</code>, <code>superdoc:save</code>,
+      <code>superdoc:download</code>, <code>superdoc:open</code>, <code>superdoc:mode</code>,
+      <code>superdoc:error</code> — semua <code>bubbles</code>, jadi boleh didengar dari elemen manapun.
+    </p>
+  </main>
+
+  <script src="/superdoc-embed.js"></script>
+  <script>
+    // Every widget event, logged — this is the customization surface.
+    var logEl = document.getElementById('log');
+    function log(msg) {
+      logEl.textContent = new Date().toISOString().slice(11, 19) + '  ' + msg + '\n' + logEl.textContent;
+    }
+    ['superdoc:ready', 'superdoc:save', 'superdoc:download', 'superdoc:open', 'superdoc:mode', 'superdoc:error']
+      .forEach(function (name) {
+        document.getElementById('editor').addEventListener(name, function (e) {
+          var extra = '';
+          if (name === 'superdoc:save') extra = JSON.stringify(e.detail.response || {});
+          if (name === 'superdoc:error') extra = (e.detail.phase || '') + ' ' + ((e.detail.error && e.detail.error.message) || '');
+          if (name === 'superdoc:mode') extra = e.detail.mode;
+          if (name === 'superdoc:open') extra = e.detail.name;
+          log(name + (extra ? ' → ' + extra : ''));
+        });
+      });
+  </script>
+</body>
+</html>

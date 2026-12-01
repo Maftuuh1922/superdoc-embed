@@ -1,0 +1,9 @@
+# runtime artifacts
+examples/*/saved/
+examples/**/saved/
+*.class
+node_modules/
+/tmp/
+
+# OS noise
+.DS_Store
